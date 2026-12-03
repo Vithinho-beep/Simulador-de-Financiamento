@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de Financiamento</title>
+</head>
+<body>
+  <h1>Simulador de Financiamento</h1>
+
+  <label>Valor do bem (R$) <input id="bem" type="number" value="50000"></label><br>
+  <label>Entrada (R$) <input id="entrada" type="number" value="10000"></label><br>
+  <label>Juros ao mês (%) <input id="juros" type="number" step="0.01" value="1.5"></label><br>
+  <label>Parcelas <input id="parcelas" type="number" value="36"></label><br>
+  <button onclick="simular()">Simular</button>
+
+  <p id="resultado"></p>
+
+  <script src="financiamento.js"></script>
+  <script>
+    const moeda = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function simular() {
+      const bem = parseFloat(document.getElementById('bem').value);
+      const entrada = parseFloat(document.getElementById('entrada').value);
+      const juros = parseFloat(document.getElementById('juros').value);
+      const parcelas = parseInt(document.getElementById('parcelas').value);
+      const tipos = ['number', 'number', 'number', 'number'];
+      const args = [bem, entrada, juros, parcelas];
+
+      const parcela = Module.ccall('valor_parcela', 'number', tipos, args);
+      const total = Module.ccall('total_pago', 'number', tipos, args);
+
+      const out = document.getElementById('resultado');
+      if (Number.isNaN(parcela)) {
+        out.textContent = 'Confira os valores: a entrada deve ser menor que o bem e as parcelas maiores que zero.';
+        return;
+      }
+      out.textContent = `Parcela: ${moeda(parcela)} | Total pago: ${moeda(total)} | Juros pagos: ${moeda(total - (bem - entrada))}`;
+    }
+  </script>
+</body>
+</html>
